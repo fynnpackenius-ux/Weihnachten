@@ -16,8 +16,8 @@ button.go{background:var(--metal);color:#1b0f2e;border:0;font-weight:700}
 button.on{border-color:#e6ccff;background:#5b2fa3}
 button:disabled{opacity:.4}
 .no{animation:s .3s}@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(100%,calc(62vh*var(--r)));margin:auto;aspect-ratio:var(--r)}
-#grid button{margin:0;padding:0;border:0;border-radius:4px;background-size:300% 300%}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:min(100%,calc(62vh*var(--r)));margin:auto;aspect-ratio:var(--r)}
+#grid button{margin:0;padding:0;border:0;border-radius:4px;background-size:400% 400%}
 #grid button.on{outline:4px solid #fff;outline-offset:-4px}
 h3{margin:22px 0 4px;font-size:1.05rem}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
@@ -42,10 +42,10 @@ show(`<p>Frage ${i+1} von ${Q.length}</p><h2>${f}</h2><div id="a"></div><p id="m
 mix([...a]).forEach(t=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{
 if(t==r){x.classList.add('on');m.textContent='Richtig! 💜';document.querySelectorAll('#a button').forEach(e=>e.disabled=true);x.style.opacity=1;setTimeout(()=>quiz(i+1),700)}
 else{x.classList.add('no');x.disabled=true;m.textContent='Nicht ganz, versuch es noch einmal.'}};document.getElementById("a").append(x)});}
-function puzzle(n){const P=IMG[n];let o=mix([0,1,2,3,4,5,6,7,8]),sel=null,done=false;if(o.every((v,i)=>v==i))o.reverse();
+function puzzle(n){const P=IMG[n];let o=mix([...Array(16).keys()]),sel=null,done=false;if(o.every((v,i)=>v==i))o.reverse();
 show(`<h2>Puzzle ${n+1} von ${IMG.length}</h2><p id="m">Tippe zwei Teile an, um sie zu tauschen.</p><div id="grid" style="--r:${P.r}"></div><div id="nx"></div>`);
 const draw=()=>{grid.innerHTML='';o.forEach((v,i)=>{const t=document.createElement('button');t.setAttribute('aria-label','Teil '+(i+1));
-t.style.backgroundImage=`url(${P.src})`;t.style.backgroundPosition=`${v%3*50}% ${(v/3|0)*50}%`;if(sel==i)t.className='on';
+t.style.backgroundImage=`url(${P.src})`;t.style.backgroundPosition=`${v%4*100/3}% ${(v/4|0)*100/3}%`;if(sel==i)t.className='on';
 t.onclick=()=>{if(done)return;if(sel==null)sel=i;else{[o[sel],o[i]]=[o[i],o[sel]];sel=null}draw();
 if(o.every((v,i)=>v==i)){done=true;grid.style.gap=0;m.textContent='Geschafft! 💜';nx.innerHTML='<button class="go">Weiter</button>';nx.firstChild.onclick=()=>n_(n0)}};grid.append(t)})};
 const n0=n+1;draw()}
@@ -55,14 +55,16 @@ const G={'Was machen wir?':['Essen gehen','Kino','Filmabend','Eislaufen','Gemein
 const S={};
 function plan(){const now=new Date(),min=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const grp=(k,l)=>`<div data-k="${k}"><h3>${k}</h3><div class="two">${l.map(v=>`<button>${v}</button>`).join('')}</div></div>`;
-show(`<h1>Jetzt planst du unser Date</h1>${grp('Was machen wir?',G['Was machen wir?'])}<div id="e" hidden>${grp('Welche Küche?',F)}</div><h3>Wann?</h3><input type="date" id="d" min="${min}" aria-label="Datum"><input type="time" id="z" aria-label="Uhrzeit">${grp('Dresscode',G.Dresscode)}<h3>Sonderwünsche</h3><textarea id="w" rows="3" placeholder="Snacks, Musik, Kuscheln …" aria-label="Sonderwünsche"></textarea><button class="go" id="b">Date-Ticket erstellen</button><p id="m" aria-live="polite"></p>`);
-app.querySelectorAll('[data-k] button').forEach(x=>x.onclick=()=>{const g=x.closest('[data-k]');g.querySelectorAll('button').forEach(y=>y.classList.remove('on'));x.classList.add('on');S[g.dataset.k]=x.textContent;e.hidden=S['Was machen wir?']!='Essen gehen'});
+show(`<h1>Jetzt planst du unser Date</h1>${grp('Was machen wir?',G['Was machen wir?'])}<div id="e" hidden>${grp('Welche Küche?',F)}<input id="so" placeholder="Sonstiges: Was möchtest du essen?" aria-label="Sonstige Küche"></div><h3>Wann?</h3><input type="date" id="d" min="${min}" aria-label="Datum"><input type="time" id="z" aria-label="Uhrzeit">${grp('Dresscode',G.Dresscode)}<h3>Sonderwünsche</h3><textarea id="w" rows="3" placeholder="Snacks, Musik, Kuscheln …" aria-label="Sonderwünsche"></textarea><button class="go" id="b">Date-Ticket erstellen</button><p id="m" aria-live="polite"></p>`);
+app.querySelectorAll('[data-k] button').forEach(x=>x.onclick=()=>{const g=x.closest('[data-k]');g.querySelectorAll('button').forEach(y=>y.classList.remove('on'));x.classList.add('on');S[g.dataset.k]=x.textContent;e.hidden=S['Was machen wir?']!='Essen gehen';if(g.dataset.k=='Welche Küche?')so.value=S.so=''});
+so.value=S.so||'';so.oninput=()=>{S.so=so.value;if(so.value){delete S['Welche Küche?'];e.querySelectorAll('button').forEach(y=>y.classList.remove('on'))}};
 for(const k in S)app.querySelectorAll(`[data-k="${k}"] button`).forEach(x=>x.textContent==S[k]&&x.click());
-b.onclick=()=>{const a=S['Was machen wir?'],food=a=='Essen gehen';
-if(!a||!d.value||!S.Dresscode||(food&&!S['Welche Küche?'])){m.textContent='Bitte wähle noch Aktivität, Datum, Dresscode und gegebenenfalls die Küche aus.';return}
-ticket([['Date',a+(food?' ('+S['Welche Küche?']+')':'')],['Datum',d.value.split('-').reverse().join('.')+(z.value?', '+z.value+' Uhr':'')],['Dresscode',S.Dresscode],['Wünsche',w.value.trim()||'Nur du']])}}
+b.onclick=()=>{const a=S['Was machen wir?'],food=a=='Essen gehen',k=so.value.trim()||S['Welche Küche?'];
+if(!a||!d.value||!S.Dresscode||(food&&!k)){m.textContent='Bitte wähle noch Aktivität, Datum, Dresscode und gegebenenfalls die Küche aus.';return}
+ticket([['Date',a+(food?' ('+k+')':'')],['Datum',d.value.split('-').reverse().join('.')+(z.value?', '+z.value+' Uhr':'')],['Dresscode',S.Dresscode],['Wünsche',w.value.trim()||'Nur du']])}}
 function ticket(r){show('<h1>Es ist ein Date!</h1><div class="ticket"><h2>Date-Ticket</h2><div id="l"></div></div><p>Mach einen Screenshot und schick ihn mir. Fröhliche Weihnachten, Schatz! 💜</p><button class="go" id="c">Text kopieren</button><button id="x">Noch einmal ändern</button>');
 r.forEach(([k,v])=>{const p=document.createElement('div');p.textContent=k+': '+v;p.style.margin='8px 0';p.style.fontWeight=700;l.append(p)});
 c.onclick=()=>{const t='Unser Date 💜\n'+r.map(a=>a.join(': ')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>c.textContent='Kopiert',()=>c.textContent='Kopieren nicht möglich, bitte Screenshot machen')};x.onclick=plan}
 start();
+</script></body></html>
 </script></body></html>
